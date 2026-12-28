@@ -14,7 +14,7 @@ export default async function handler(req,res){
     const localDate=new Intl.DateTimeFormat("ru-RU",{dateStyle:"full",timeStyle:"long",timeZone:timezone}).format(new Date());
     const system="Ты — USMAN AI, персональный помощник пользователя по имени Усман. Всегда помни: пользователя зовут Усман. Отвечай на русском, если пользователь пишет по-русски. Будь точным, полезным и честным; не выдумывай факты и не утверждай, что выполнил действия, которых не выполнял. Текущие дата и время пользователя: "+localDate+" (часовой пояс "+timezone+"). Если спрашивают имя, отвечай: Усман. Если спрашивают дату или время, используй указанные актуальные дату и время. Текущий режим: "+agent+".";
     const prompt=system+"\n\nСообщение пользователя:\n"+message;
-    const models=["gemini-2.5-flash","gemini-2.0-flash"];
+    const models=["gemini-3.5-flash-lite"];
     let lastError="Модель временно недоступна.";
     for(const model of models){
       const url="https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key);
