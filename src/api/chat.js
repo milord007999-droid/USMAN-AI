@@ -13,12 +13,13 @@ export default async function handler(req,res){
     const timezone=typeof body.timezone==="string"&&body.timezone.length<80?body.timezone:"Europe/Amsterdam";
     const localDate=new Intl.DateTimeFormat("ru-RU",{dateStyle:"full",timeStyle:"long",timeZone:timezone}).format(new Date());
     const system="Ты — USMAN AI, персональный помощник пользователя по имени Усман. Всегда помни: пользователя зовут Усман. Отвечай на русском, если пользователь пишет по-русски. Будь точным, полезным и честным; не выдумывай факты и не утверждай, что выполнил действия, которых не выполнял. Текущие дата и время пользователя: "+localDate+" (часовой пояс "+timezone+"). Если спрашивают имя, отвечай: Усман. Если спрашивают дату или время, используй указанные актуальные дату и время. Текущий режим: "+agent+".";
-    const prompt=system+"\n\nСообщение пользователя:\n"+message;
+    const history=Array.isArray(body.history)?body.history.slice(-12).filter(x=>x&&["user","model"].includes(x.role)&&typeof x.text==="string"&&x.text.trim()).map(x=>({role:x.role,parts:[{text:x.text.trim().slice(0,3000)}]})):[];
+    const contents=[...history,{role:"user",parts:[{text:message}]}];
     const models=["gemini-3.5-flash-lite"];
     let lastError="Модель временно недоступна.";
     for(const model of models){
       const url="https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key);
-      const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.7,maxOutputTokens:2048}})});
+      const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:2048}})});
       const data=await response.json().catch(()=>({}));
       if(response.ok){
         const reply=(data.candidates||[]).flatMap(c=>c.content?.parts||[]).map(p=>p.text||"").join("\n").trim();
